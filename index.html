@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TELECOM-22 OS | Plan de Estudios UNMSM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #F6F1E7;
+      --grid-line: rgba(20, 20, 20, 0.08);
+      --ink: #111827;
+      --paper: #FFFFFF;
+      --cobalt: #1D4ED8;
+      --emerald: #059669;
+      --amber: #D97706;
+      --crimson: #DC2626;
+      --slate: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-cream);
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 24px 24px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-pixel { font-family: 'Silkscreen', monospace; }
+    .font-mono-retro { font-family: 'Space Mono', monospace; }
+
+    .retro-box {
+      background: var(--paper);
+      border: 2px solid #111827;
+      box-shadow: 4px 4px 0px #111827;
+      border-radius: 6px;
+    }
+
+    .retro-box-dark {
+      background: #111827;
+      color: #F8FAFC;
+      border: 2px solid #111827;
+      box-shadow: 4px 4px 0px var(--cobalt);
+      border-radius: 6px;
+    }
+
+    .retro-btn {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      border: 2px solid #111827;
+      box-shadow: 3px 3px 0px #111827;
+      border-radius: 4px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+    .retro-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #111827;
+    }
+    .retro-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111827;
+    }
+
+    .nav-link {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.45rem 0.75rem;
+      border: 2px solid #111827;
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: #111827;
+      box-shadow: 2px 2px 0px #111827;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+    .nav-link:hover {
+      background: #EEF2FF;
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px #111827;
+    }
+    .nav-link.active {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      box-shadow: 2px 2px 0px #111827;
+    }
+
+    /* Medidor de bloques pixelados retro */
+    .pixel-meter {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      padding: 5px;
+      background: #0F172A;
+      border: 2px solid #334155;
+      border-radius: 4px;
+    }
+    .pixel-sector {
+      height: 20px;
+      background: #1E293B;
+      border: 1px solid #334155;
+      transition: background 0.15s ease;
+    }
+    .pixel-sector.active-emerald { background: #10B981; border-color: #34D399; }
+    .pixel-sector.active-cobalt  { background: #3B82F6; border-color: #60A5FA; }
+    .pixel-sector.active-amber   { background: #F59E0B; border-color: #FBBF24; }
+
+    .badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border: 1.5px solid #111827;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9998;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+
+    .course-card {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .course-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #111827;
+    }
+  </style>
+</head>
+<body class="pb-12">
+  <!-- Canvas para confeti pixelado -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Notificaciones toast -->
+  <div id="toast-container"></div>
+
+  <!-- Header Retro -->
+  <header class="sticky top-0 z-40 bg-[#F6F1E7]/95 backdrop-blur border-b-2 border-[#111827]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href="#inicio" class="flex items-center gap-2.5 no-underline text-[#111827]">
+          <div class="w-10 h-10 bg-[#1D4ED8] text-white border-2 border-[#111827] shadow-[3px_3px_0_#111827] flex items-center justify-center font-pixel text-sm rounded">
+            T22
+          </div>
+          <div>
+            <div class="font-pixel text-sm sm:text-base leading-none tracking-tight">TELECOM-22 OS</div>
+            <div class="font-mono-retro text-[11px] text-slate-600 mt-0.5">UNMSM · FIEE · Plan 2022 · 24190278</div>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-motivate" type="button" class="retro-btn bg-[#F59E0B] text-[#111827] px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M7 1h2v3H7zM3 3h2v2H3zm8 0h2v2h-2zM2 7h3v2H2zm9 0h3v2h-3zM6 6h4v4H6zm-3 5h2v2H3zm8 0h2v2h-2zm-4 1h2v3H7z"/></svg>
+            ¡MOTIVARME!
+          </button>
+          <button id="btn-quick-sound" type="button" class="retro-btn bg-white text-[#111827] px-2.5 py-1.5 text-xs inline-flex items-center justify-center" title="Activar/Desactivar sonido">
+            <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M2 6h3l4-4v12l-4-4H2V6zm9 1h1v2h-1V7zm2-2h1v6h-1V5z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de navegación multipágina con iconos pixel-art retro -->
+      <nav id="main-nav" class="flex items-center gap-2 overflow-x-auto pt-3 pb-1">
+        <a href="#inicio" data-route="inicio" class="nav-link"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M8 1L1 7h2v7h4V9h2v5h4V7h2L8 1z"/></svg>Inicio</a>
+        <a href="#malla" data-route="malla" class="nav-link"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M1 1h6v6H1V1zm8 0h6v6H9V1zM1 9h6v6H1V9zm8 0h6v6H9V9z"/></svg>Malla</a>
+        <a href="#atrasados" data-route="atrasados" class="nav-link"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M7 1h2v2h1v2h1v2h1v2h1v2h1v2H2v-2h1V9h1V7h1V5h1V3h1V1zm0 4v4h2V5H7zm0 5v2h2v-2H7z"/></svg>Atrasados</a>
+        <a href="#mapa" data-route="mapa" class="nav-link"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M1 1h5v4H4v2h8V5h-2V1h5v4h-2v4H9v2h2v4H5v-4h2V9H3V5H1V1z"/></svg>Mapa</a>
+        <a href="#simulador" data-route="simulador" class="nav-link"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M5 1h6v2h-1v4l4 6v2H2v-2l4-6V3H5V1zm2 2v4.5L4.3 12h7.4L9 7.5V3H7z"/></svg>Simulador</a>
+        <a href="#pendientes" data-route="pendientes" class="nav-link"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M3 1h10v2H3V1zm-1 2h12v12H2V3zm2 2v8h8V5H4zm1 2h2v2H5V7zm3 0h3v1H8V7zm-3 3h2v2H5v-2zm3 0h3v1H8v-1z"/></svg>Pendientes</a>
+        <a href="#cierre" data-route="cierre" class="nav-link"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M1 13h14v2H1v-2zm1-4h3v3H2V9zm4-4h3v7H6V5zm4-4h3v11h-3V1z"/></svg>Cierre</a>
+        <a href="#config" data-route="config" class="nav-link"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M6 1h4v2h1v1h2v4h-1v1h-1v2h2v4H9v-2H7v2H3v-4h2V9H4V8H3V4h2V3h1V1zm0 5v4h4V6H6z"/></svg>Config</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido dinámico por ruta -->
+  <main id="app-content" class="max-w-7xl mx-auto px-3 sm:px-5 pt-5"></main>
+
+  <script>
+    // =========================================================================
+    // DATOS DEL PLAN DE ESTUDIOS 2022 - ING. DE TELECOMUNICACIONES (UNMSM)
+    // =========================================================================
+    const COURSES = [
+      // CICLO 1
+      { code: '193T2211', name: 'REDACCIÓN Y TÉCNICAS DE COMUNICACIÓN EFECTIVA I', cycle: 1, credits: 3, type: 'O', group: '', prereqs: [] },
+      { code: '193T2212', name: 'MÉTODOS DE ESTUDIO UNIVERSITARIO', cycle: 1, credits: 2, type: 'O', group: '', prereqs: [] },
+      { code: '193T2213', name: 'DESARROLLO PERSONAL Y LIDERAZGO', cycle: 1, credits: 2, type: 'O', group: '', prereqs: [] },
+      { code: '193T2214', name: 'CÁLCULO I', cycle: 1, credits: 4, type: 'O', group: '', prereqs: [] },
+      { code: '193T2215', name: 'ÁLGEBRA Y GEOMETRÍA ANALÍTICA', cycle: 1, credits: 4, type: 'O', group: '', prereqs: [] },
+      { code: '193T2216', name: 'MEDIO AMBIENTE Y DESARROLLO SOSTENIBLE', cycle: 1, credits: 3, type: 'O', group: '', prereqs: [] },
+      { code: '193T2217', name: 'MATEMÁTICA COMPUTACIONAL', cycle: 1, credits: 2, type: 'O', group: '', prereqs: [] },
+      { code: '193T2218', name: 'INTRODUCCIÓN A LAS CIENCIAS E INGENIERÍAS', cycle: 1, credits: 2, type: 'O', group: '', prereqs: [] },
+
+      // CICLO 2
+      { code: '193E2226', name: 'TALLER DE ELECTRICIDAD Y ELECTRÓNICA', cycle: 2, credits: 2, type: 'O', group: '', prereqs: [] },
+      { code: '193E2227', name: 'LENGUAJES DE PROGRAMACIÓN I', cycle: 2, credits: 4, type: 'O', group: '', prereqs: ['193T2217'] },
+      { code: '193T2221', name: 'REDACCIÓN Y TÉCNICAS DE COMUNICACIÓN EFECTIVA II', cycle: 2, credits: 3, type: 'O', group: '', prereqs: ['193T2211'] },
+      { code: '193T2222', name: 'INVESTIGACIÓN FORMATIVA', cycle: 2, credits: 3, type: 'O', group: '', prereqs: [] },
+      { code: '193T2223', name: 'REALIDAD NACIONAL Y MUNDIAL', cycle: 2, credits: 2, type: 'O', group: '', prereqs: [] },
+      { code: '193T2224', name: 'CÁLCULO II', cycle: 2, credits: 4, type: 'O', group: '', prereqs: ['193T2214'] },
+      { code: '193T2225', name: 'FÍSICA I', cycle: 2, credits: 4, type: 'O', group: '', prereqs: ['193T2214'] },
+
+      // CICLO 3
+      { code: '193E2235', name: 'LENGUAJES DE PROGRAMACIÓN II', cycle: 3, credits: 4, type: 'O', group: '', prereqs: ['193E2227'] },
+      { code: '193E2236', name: 'CIRCUITOS ELÉCTRICOS', cycle: 3, credits: 5, type: 'O', group: '', prereqs: ['193E2226'] },
+      { code: '193S2231', name: 'ELECTRICIDAD Y MAGNETISMO', cycle: 3, credits: 4, type: 'O', group: '', prereqs: ['193T2225'] },
+      { code: '193S2232', name: 'ECUACIONES DIFERENCIALES', cycle: 3, credits: 3, type: 'O', group: '', prereqs: ['193T2224'] },
+      { code: '193S2233', name: 'ÁLGEBRA LINEAL', cycle: 3, credits: 4, type: 'O', group: '', prereqs: ['193T2215'] },
+      { code: '193S2234', name: 'PROBABILIDAD Y ESTADÍSTICA', cycle: 3, credits: 3, type: 'O', group: '', prereqs: ['193T2215'] },
+
+      // CICLO 4
+      { code: '193E2242', name: 'REDES DE COMPUTADORAS I', cycle: 4, credits: 4, type: 'O', group: '', prereqs: ['193E2235'] },
+      { code: '193E2245', name: 'SISTEMAS OPERATIVOS APLICADOS A TELECOMUNICACIONES', cycle: 4, credits: 3, type: 'O', group: '', prereqs: ['193E2235'] },
+      { code: '193E2246', name: 'CIRCUITOS ELECTRÓNICOS', cycle: 4, credits: 5, type: 'O', group: '', prereqs: ['193E2236'] },
+      { code: '193E2247', name: 'DISPOSITIVOS Y COMPONENTES ELECTRÓNICOS', cycle: 4, credits: 3, type: 'O', group: '', prereqs: ['193E2236'] },
+      { code: '193S2241', name: 'FÍSICA DEL ESTADO SÓLIDO Y ÓPTICA', cycle: 4, credits: 4, type: 'O', group: '', prereqs: ['193S2231'] },
+      { code: '193S2243', name: 'PROCESO ALEATORIO', cycle: 4, credits: 3, type: 'O', group: '', prereqs: ['193S2234'] },
+      { code: '193S2244', name: 'VARIABLE COMPLEJA', cycle: 4, credits: 3, type: 'O', group: '', prereqs: ['193S2232'] },
+
+      // CICLO 5
+      { code: '193E2251', name: 'TECNOLOGÍA DE CONTROLADORES E INTERFACES', cycle: 5, credits: 3, type: 'O', group: '', prereqs: ['193E2247'] },
+      { code: '193E2252', name: 'CIRCUITOS DIGITALES', cycle: 5, credits: 4, type: 'O', group: '', prereqs: ['193E2246'] },
+      { code: '193E2256', name: 'REDES DE COMPUTADORAS II', cycle: 5, credits: 4, type: 'O', group: '', prereqs: ['193E2242'] },
+      { code: '193E2257', name: 'INTELIGENCIA ARTIFICIAL', cycle: 5, credits: 3, type: 'O', group: '', prereqs: ['193E2245'] },
+      { code: '193S2253', name: 'TEORÍA DE CAMPOS ELECTROMAGNÉTICOS', cycle: 5, credits: 4, type: 'O', group: '', prereqs: ['193S2241'] },
+      { code: '193S2254', name: 'FUNDAMENTOS DE LAS COMUNICACIONES', cycle: 5, credits: 3, type: 'O', group: '', prereqs: ['193S2243'] },
+      { code: '193S2255', name: 'TEORÍA DE LA INFORMACIÓN', cycle: 5, credits: 3, type: 'O', group: '', prereqs: ['193S2243'] },
+
+      // CICLO 6
+      { code: '193C2268', name: 'FUNDAMENTOS DE ECONOMÍA Y ADMINISTRACIÓN', cycle: 6, credits: 2, type: 'O', group: '', prereqs: [] },
+      { code: '193E2262', name: 'SERVICIOS E INNOVACIÓN EN TELECOMUNICACIONES', cycle: 6, credits: 2, type: 'O', group: '', prereqs: ['193E2256'] },
+      { code: '193E2263', name: 'COMUNICACIONES DIGITALES', cycle: 6, credits: 4, type: 'O', group: '', prereqs: ['193S2254'] },
+      { code: '193E2264', name: 'BIG DATA Y ANALÍTICA', cycle: 6, credits: 3, type: 'O', group: '', prereqs: ['193E2257'] },
+      { code: '193E2265', name: 'INTERNET DE LAS COSAS', cycle: 6, credits: 2, type: 'O', group: '', prereqs: ['193E2256'] },
+      { code: '193E2266', name: 'PROCESAMIENTO DIGITAL DE SEÑALES', cycle: 6, credits: 3, type: 'O', group: '', prereqs: ['193E2257'] },
+      { code: '193E2267', name: 'PROSPECTIVA Y VIGILANCIA TECNOLÓGICA', cycle: 6, credits: 2, type: 'O', group: '', prereqs: ['193E2251'] },
+      { code: '193S2261', name: 'MEDIOS DE TRANSMISIÓN', cycle: 6, credits: 4, type: 'O', group: '', prereqs: ['193S2253'] },
+
+      // CICLO 7
+      { code: '193C2276', name: 'EMPRENDIMIENTO EN TELECOMUNICACIONES', cycle: 7, credits: 2, type: 'O', group: '', prereqs: ['193C2268'] },
+      { code: '193C2277', name: 'ESTADO PERUANO Y CONSTITUCIÓN', cycle: 7, credits: 2, type: 'O', group: '', prereqs: [] },
+      { code: '193E2272', name: 'FUNDAMENTOS DE COMUNICACIONES INALÁMBRICAS', cycle: 7, credits: 4, type: 'O', group: '', prereqs: ['193S2253'] },
+      { code: '193E2273', name: 'PROCESAMIENTO DIGITAL DE IMÁGENES', cycle: 7, credits: 3, type: 'O', group: '', prereqs: ['193E2266'] },
+      { code: '193E2274', name: 'RADIO DEFINIDO POR SOFTWARE', cycle: 7, credits: 4, type: 'O', group: '', prereqs: ['193E2265'] },
+      { code: '193E2275', name: 'FORMULACIÓN DE PROYECTOS DE TELECOMUNICACIONES', cycle: 7, credits: 3, type: 'O', group: '', prereqs: ['193E2262'] },
+      { code: '193S2271', name: 'ANTENAS', cycle: 7, credits: 4, type: 'O', group: '', prereqs: ['193S2261'] },
+
+      // CICLO 8
+      { code: '193C2286', name: 'ÉTICA PROFESIONAL', cycle: 8, credits: 2, type: 'O', group: '', prereqs: ['193C2277'] },
+      { code: '193E2281', name: 'ARQUITECTURA DE REDES VIRTUALES (SDN/NFV)', cycle: 8, credits: 3, type: 'O', group: '', prereqs: ['193E2274'] },
+      { code: '193E2282', name: 'FUNDAMENTOS DE COMUNICACIONES ÓPTICAS', cycle: 8, credits: 4, type: 'O', group: '', prereqs: ['193S2253'] },
+      { code: '193E2283', name: 'REDES DE MICROONDAS', cycle: 8, credits: 3, type: 'O', group: '', prereqs: ['193E2272'] },
+      { code: '193E2284', name: 'COMUNICACIONES SATELITALES', cycle: 8, credits: 3, type: 'O', group: '', prereqs: ['193S2271'] },
+      { code: '193E2285', name: 'DIRECCIÓN DE PROYECTOS DE TELECOMUNICACIONES', cycle: 8, credits: 2, type: 'O', group: '', prereqs: ['193E2275'] },
+      { code: '193L2281', name: 'IMPLEMENTACIÓN DE SERVIDORES Y CENTROS DE DATOS', cycle: 8, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+      { code: '193L2282', name: 'INSTALACIONES ELÉCTRICAS PARA TELECOMUNICACIONES', cycle: 8, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+      { code: '193L2283', name: 'SISTEMAS DE ENERGÍA NO CONVENCIONALES', cycle: 8, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+      { code: '193L2284', name: 'GESTIÓN Y OPERACIÓN DE REDES DE TELECOMUNICACIONES', cycle: 8, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+
+      // CICLO 9
+      { code: '193E2291', name: 'REDES DE COMUNICACIONES ÓPTICAS', cycle: 9, credits: 4, type: 'O', group: '', prereqs: ['193E2282'] },
+      { code: '193E2292', name: 'SISTEMAS DE RADIOCOMUNICACIONES', cycle: 9, credits: 4, type: 'O', group: '', prereqs: ['193E2283'] },
+      { code: '193E2293', name: 'PROYECTO DE TESIS I', cycle: 9, credits: 2, type: 'O', group: '', prereqs: ['193C2286'] },
+      { code: '193E2294', name: 'CIBERSEGURIDAD', cycle: 9, credits: 3, type: 'O', group: '', prereqs: ['193E2281'] },
+      { code: '193E2295', name: 'COMUNICACIONES MÓVILES', cycle: 9, credits: 4, type: 'O', group: '', prereqs: ['193E2283'] },
+      { code: '193L2291', name: 'RADIODIFUSIÓN SONORA Y DE TELEVISIÓN', cycle: 9, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+      { code: '193L2292', name: 'REDES DE COMUNICACIONES SUBMARINAS Y SUBFLUVIALES', cycle: 9, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+      { code: '193L2293', name: 'SISTEMAS DE TELECOMUNICACIONES INDUSTRIALES', cycle: 9, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+
+      // CICLO 10
+      { code: '193E2201', name: 'COMUNICACIONES RURALES', cycle: 10, credits: 3, type: 'O', group: '', prereqs: ['193E2295'] },
+      { code: '193E2202', name: 'TELESERVICIOS SOBRE REDES DE BANDA ANCHA', cycle: 10, credits: 3, type: 'O', group: '', prereqs: ['193E2285'] },
+      { code: '193E2203', name: 'REGULACIÓN DE LOS SERVICIOS DE TELECOMUNICACIONES', cycle: 10, credits: 2, type: 'O', group: '', prereqs: ['193E2292'] },
+      { code: '193E2204', name: 'PROYECTO DE TESIS II', cycle: 10, credits: 3, type: 'O', group: '', prereqs: ['193E2293'] },
+      { code: '193E2205', name: 'SOFTWARE DE TELECOMUNICACIONES', cycle: 10, credits: 3, type: 'O', group: '', prereqs: ['193E2294'] },
+      { code: '193L2201', name: 'GESTIÓN POR PROCESOS DE REDES DE TELECOMUNICACIONES', cycle: 10, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+      { code: '193L2202', name: 'RADIODIFUSIÓN DIGITAL', cycle: 10, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+      { code: '193L2203', name: 'EVALUACIÓN DE IMPACTO AMBIENTAL', cycle: 10, credits: 3, type: 'E', group: 'GET', prereqs: [] },
+      { code: '193L2204', name: 'LIDERAZGO EMPRESARIAL', cycle: 10, credits: 3, type: 'E', group: 'GEC', prereqs: [] },
+      { code: '193L2205', name: 'COACHING', cycle: 10, credits: 3, type: 'E', group: 'GEC', prereqs: [] }
+    ];
+
+    const STORAGE_KEY = 'telecom22_os_state_v2';
+
+    const DEFAULT_MOTIVATIONS = [
+      '¡Tú puedes, Alessandra! Cada crédito aprobado es un nivel superado.',
+      '¡Un ciclo más cerca de ser Ingeniera de Telecomunicaciones!',
+      '¡Modo enfoque activado! A romperla este ciclo en la FIEE.',
+      'Constancia > perfección. Un paso hoy te ahorra estrés mañana.',
+      'Si llegaste hasta aquí, puedes con lo que viene.',
+      'Cada laboratorio terminado es experiencia real de ingeniera.',
+      'Respira, ordena tus pendientes y ataca el más importante primero.',
+      'Las ondas no se propagan solas, ¡tampoco tus sueños! Sigue firme.',
+      '¡Power-up de disciplina! Hoy es un gran día para avanzar.',
+      'Recuerda por qué empezaste esta carrera en San Marcos.',
+      'Un curso a la vez, una práctica a la vez, un logro a la vez.',
+      'No tienes que saberlo todo hoy, solo avanzar un poco más que ayer.',
+      'Tu yo del futuro te va a agradecer no haberte rendido.',
+      'Cada fórmula que entiendes es una herramienta más para tu carrera.',
+      '¡Sigue conectando bloques hasta completar el 100% de la malla!',
+      'El descanso también es parte del plan. Cuida tu energía.',
+      'Los cursos atrasados no definen tu potencial: solo son el próximo reto.',
+      'Confía en tu lógica, en tu esfuerzo y en todo lo que ya aprendiste.',
+      '¡Combo x2! Termina un pendiente pequeño ahora mismo para tomar impulso.',
+      'Meta final a la vista: ¡Futura Ing. de Telecomunicaciones UNMSM!'
+    ];
+
+    const state = {
+      route: 'inicio',
+      courseRouteCode: null,
+      statuses: {}, // code -> 'approved' | 'in_progress' | 'pending'
+      notes: {},    // code -> { syllabus, team, evals: [{name, weight, score}] }
+      todos: [],    // { id, title, courseCode, dueDate, priority, done }
+      simDropped: [], // códigos simulados como jalados/aplazados
+      customMotivations: [],
+      settings: {
+        sound: true,
+        hoverSound: true,
+        confetti: true,
+        currentCycle: 'auto',
+        getTarget: 12,
+        gecTarget: 3
+      },
+      mallaFilter: 'all',
+      mallaCycle: 'all',
+      mallaQuery: ''
+    };
+
+    // =========================================================================
+    // UTILIDADES Y PERSISTENCIA
+    // =========================================================================
+    function getCourse(code) {
+      return COURSES.find(c => c.code === code) || null;
+    }
+
+    function getDependents(code) {
+      return COURSES.filter(c => c.prereqs.includes(code));
+    }
+
+    function getDownstreamChain(code, visited = new Set()) {
+      for (const dep of getDependents(code)) {
+        if (!visited.has(dep.code)) {
+          visited.add(dep.code);
+          getDownstreamChain(dep.code, visited);
+        }
+      }
+      return Array.from(visited);
+    }
+
+    function getCourseStatus(code) {
+      return state.statuses[code] || 'pending';
+    }
+
+    function isUnlocked(course) {
+      return course.prereqs.every(p => getCourseStatus(p) === 'approved');
+    }
+
+    function getDetectedCurrentCycle() {
+      if (state.settings.currentCycle !== 'auto') {
+        return parseInt(state.settings.currentCycle, 10) || 1;
+      }
+      let maxActive = 1;
+      COURSES.forEach(c => {
+        const st = getCourseStatus(c.code);
+        if ((st === 'approved' || st === 'in_progress') && c.cycle > maxActive) {
+          maxActive = c.cycle;
+        }
+      });
+      return Math.min(10, Math.max(1, maxActive));
+    }
+
+    function isOverdue(course) {
+      const current = getDetectedCurrentCycle();
+      return course.type === 'O' && course.cycle < current && getCourseStatus(course.code) !== 'approved';
+    }
+
+    function computeStats() {
+      const mandatory = COURSES.filter(c => c.type === 'O');
+      const totalMandatoryCredits = mandatory.reduce((s, c) => s + c.credits, 0);
+      const approvedMandatory = mandatory.filter(c => getCourseStatus(c.code) === 'approved');
+      const approvedMandatoryCredits = approvedMandatory.reduce((s, c) => s + c.credits, 0);
+
+      const getApprovedCredits = COURSES
+        .filter(c => c.group === 'GET' && getCourseStatus(c.code) === 'approved')
+        .reduce((s, c) => s + c.credits, 0);
+
+      const gecApprovedCredits = COURSES
+        .filter(c => c.group === 'GEC' && getCourseStatus(c.code) === 'approved')
+        .reduce((s, c) => s + c.credits, 0);
+
+      const totalTargetCredits = totalMandatoryCredits + state.settings.getTarget + state.settings.gecTarget;
+      const earnedCredits = approvedMandatoryCredits + Math.min(getApprovedCredits, state.settings.getTarget) + Math.min(gecApprovedCredits, state.settings.gecTarget);
+      const pct = totalTargetCredits > 0 ? Math.min(100, Math.round((earnedCredits / totalTargetCredits) * 100)) : 0;
+
+      const overdue = COURSES.filter(isOverdue);
+      const inProgress = COURSES.filter(c => getCourseStatus(c.code) === 'in_progress');
+      const available = COURSES.filter(c => getCourseStatus(c.code) === 'pending' && isUnlocked(c));
+
+      return {
+        mandatoryCount: mandatory.length,
+        approvedMandatoryCount: approvedMandatory.length,
+        totalMandatoryCredits,
+        approvedMandatoryCredits,
+        getApprovedCredits,
+        gecApprovedCredits,
+        totalTargetCredits,
+        earnedCredits,
+        remainingCredits: Math.max(0, totalTargetCredits - earnedCredits),
+        pct,
+        overdue,
+        inProgress,
+        available
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          statuses: state.statuses,
+          notes: state.notes,
+          todos: state.todos,
+          customMotivations: state.customMotivations,
+          settings: state.settings
+        }));
+      } catch (e) {
+        console.error('Error guardando estado:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state.statuses = parsed.statuses || {};
+        state.notes = parsed.notes || {};
+        state.todos = parsed.todos || [];
+        state.customMotivations = Array.isArray(parsed.customMotivations) ? parsed.customMotivations : [];
+        if (parsed.settings) {
+          state.settings = { ...state.settings, ...parsed.settings };
+        }
+      } catch (e) {
+        console.error('Error cargando estado:', e);
+      }
+    }
+
+    // =========================================================================
+    // SONIDO RETRO (Web Audio API) & CONFETI PIXELADO
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      return audioCtx;
+    }
+
+    function playSfx(type = 'click') {
+      if (!state.settings.sound) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const now = ctx.currentTime;
+        const playTone = (freq, start, dur, wave = 'square', vol = 0.05) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(vol, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur);
+        };
+
+        if (type === 'click') {
+          playTone(520, now, 0.045, 'square', 0.03);
+        } else if (type === 'hover') {
+          if (!state.settings.hoverSound) return;
+          playTone(760, now, 0.028, 'square', 0.018);
+          playTone(980, now + 0.018, 0.02, 'square', 0.012);
+        } else if (type === 'approve') {
+          playTone(523.25, now, 0.08, 'square', 0.05);
+          playTone(659.25, now + 0.07, 0.08, 'square', 0.05);
+          playTone(783.99, now + 0.14, 0.16, 'square', 0.055);
+        } else if (type === 'motivate') {
+          playTone(523.25, now, 0.07, 'square', 0.05);
+          playTone(659.25, now + 0.06, 0.07, 'square', 0.05);
+          playTone(783.99, now + 0.12, 0.07, 'square', 0.05);
+          playTone(1046.5, now + 0.18, 0.22, 'square', 0.06);
+        } else if (type === 'warn') {
+          playTone(220, now, 0.12, 'sawtooth', 0.04);
+        }
+      } catch (e) {}
+    }
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+    let confettiAnim = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(force = false) {
+      if (!force && !state.settings.confetti) return;
+      const colors = ['#1D4ED8', '#059669', '#F59E0B', '#DC2626', '#111827', '#3B82F6'];
+      for (let i = 0; i < 85; i++) {
+        particles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: -10 - Math.random() * 40,
+          size: 6 + Math.floor(Math.random() * 7),
+          vx: (Math.random() - 0.5) * 8,
+          vy: 3 + Math.random() * 5.5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 110 + Math.random() * 60
+        });
+      }
+      if (!confettiAnim) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.life > 0 && p.y < confettiCanvas.height + 20);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.09;
+        p.life -= 1;
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      }
+      if (particles.length > 0) {
+        confettiAnim = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnim = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    function showToast(msg, tone = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-white text-[#111827]',
+        success: 'bg-[#059669] text-white',
+        warn: 'bg-[#F59E0B] text-[#111827]',
+        danger: 'bg-[#DC2626] text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `retro-box px-3.5 py-2.5 text-xs font-mono-retro font-bold ${colors[tone] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    // =========================================================================
+    // ACCIONES DE CURSOS
+    // =========================================================================
+    function cycleCourseStatus(code) {
+      const course = getCourse(code);
+      if (!course) return;
+      const cur = getCourseStatus(code);
+      const next = cur === 'pending' ? 'in_progress' : cur === 'in_progress' ? 'approved' : 'pending';
+      state.statuses[code] = next;
+      saveState();
+
+      if (next === 'approved') {
+        playSfx('approve');
+        launchConfetti(false);
+        const newlyUnlocked = getDependents(code).filter(d => isUnlocked(d) && getCourseStatus(d.code) === 'pending');
+        if (newlyUnlocked.length > 0) {
+          showToast(`¡Aprobado ${course.code}! Desbloqueaste: ${newlyUnlocked.map(d => d.code).join(', ')}`, 'success');
+        } else {
+          showToast(`¡Curso aprobado! ${course.name}`, 'success');
+        }
+      } else {
+        playSfx('click');
+        showToast(`${course.code} → ${next === 'in_progress' ? 'En curso' : 'Pendiente'}`, 'info');
+      }
+      renderApp(true);
+    }
+
+    function setCycleUpTo(maxCycle) {
+      COURSES.forEach(c => {
+        if (c.type === 'O' && c.cycle <= maxCycle) {
+          state.statuses[c.code] = 'approved';
+        }
+      });
+      saveState();
+      playSfx('approve');
+      launchConfetti(false);
+      showToast(`Obligatorios hasta Ciclo ${maxCycle} marcados como aprobados.`, 'success');
+      renderApp(true);
+    }
+
+    function renderPixelMeter(pct) {
+      const totalSectors = 16;
+      const activeCount = Math.round((pct / 100) * totalSectors);
+      const activeClass = pct >= 70 ? 'active-emerald' : pct >= 35 ? 'active-cobalt' : 'active-amber';
+      let html = '<div class="pixel-meter">';
+      for (let i = 0; i < totalSectors; i++) {
+        html += `<div class="pixel-sector ${i < activeCount ? activeClass : ''}"></div>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function renderCourseCard(course) {
+      const st = getCourseStatus(course.code);
+      const unlocked = isUnlocked(course);
+      const overdue = isOverdue(course);
+      const blocks = getDependents(course.code).length;
+
+      let statusBadge = '';
+      let borderAccent = '';
+      if (st === 'approved') {
+        statusBadge = '<span class="badge bg-[#059669] text-white">✅ APROBADO</span>';
+        borderAccent = 'border-l-[6px] border-l-[#059669]';
+      } else if (st === 'in_progress') {
+        statusBadge = '<span class="badge bg-[#F59E0B] text-[#111827]">⏳ EN CURSO</span>';
+        borderAccent = 'border-l-[6px] border-l-[#F59E0B]';
+      } else if (overdue && unlocked) {
+        statusBadge = '<span class="badge bg-[#DC2626] text-white">🚨 ¡LLÉVALO SÍ O SÍ!</span>';
+        borderAccent = 'border-l-[6px] border-l-[#DC2626]';
+      } else if (overdue) {
+        statusBadge = '<span class="badge bg-[#DC2626] text-white">⚠️ ATRASADO</span>';
+        borderAccent = 'border-l-[6px] border-l-[#DC2626]';
+      } else if (unlocked) {
+        statusBadge = '<span class="badge bg-[#1D4ED8] text-white">🔓 DISPONIBLE</span>';
+        borderAccent = 'border-l-[6px] border-l-[#1D4ED8]';
+      } else {
+        statusBadge = '<span class="badge bg-slate-200 text-slate-700">🔒 BLOQUEADO</span>';
+        borderAccent = 'border-l-[6px] border-l-slate-400';
+      }
+
+      const groupBadge = course.group
+        ? `<span class="badge bg-[#111827] text-white">${course.group}</span>`
+        : '';
+
+      return `
+        <article class="retro-box course-card ${borderAccent} p-3.5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+              <span class="font-mono-retro text-xs font-bold text-slate-600">${course.code} · C${course.cycle}</span>
+              <div class="flex items-center gap-1">${groupBadge}${statusBadge}</div>
+            </div>
+            <h3 class="font-bold text-sm leading-snug text-[#111827]">${course.name}</h3>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] font-mono-retro text-slate-600">
+              <span>CRÉD: <b>${course.credits.toFixed(1)}</b></span>
+              ${blocks > 0 ? `<span>ABRE: <b>${blocks}</b></span>` : ''}
+            </div>
+            ${course.prereqs.length > 0 ? `<div class="mt-2 text-[11px] font-mono-retro text-slate-500">REQ: ${course.prereqs.join(', ')}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" onclick="cycleCourseStatus('${course.code}')" class="retro-btn flex-1 bg-white hover:bg-slate-50 text-[#111827] py-1.5 px-2 text-[11px]">
+              ${st === 'pending' ? 'Marcar En curso' : st === 'in_progress' ? 'Marcar Aprobado' : 'Reiniciar'}
+            </button>
+            <a href="#curso/${course.code}" class="retro-btn bg-[#111827] text-white py-1.5 px-2.5 text-[11px] no-underline">
+              Ficha →
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // VISTAS MULTIPÁGINA
+    // =========================================================================
+    function renderInicioView() {
+      const s = computeStats();
+      const curCycle = getDetectedCurrentCycle();
+      const pendingTodos = state.todos.filter(t => !t.done).slice(0, 4);
+
+      const milestones = [
+        { label: 'Estudios Generales (C1–C2)', done: COURSES.filter(c => c.cycle <= 2 && c.type === 'O').every(c => getCourseStatus(c.code) === 'approved') },
+        { label: 'Ciencias Básicas (C3–C4)', done: COURSES.filter(c => c.cycle >= 3 && c.cycle <= 4 && c.type === 'O').every(c => getCourseStatus(c.code) === 'approved') },
+        { label: 'Habilitado Tesis I', done: isUnlocked(getCourse('193E2293')) || getCourseStatus('193E2293') === 'approved' },
+        { label: 'Proyecto de Tesis II', done: getCourseStatus('193E2204') === 'approved' }
+      ];
+
+      return `
+        <section class="retro-box-dark p-5 sm:p-6 mb-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex-1">
+              <div class="font-mono-retro text-xs text-[#60A5FA] mb-1">>> PANEL PRINCIPAL · CICLO ACTUAL DETECTADO: C${curCycle}</div>
+              <h1 class="font-pixel text-xl sm:text-2xl leading-tight mb-2">¡HOLA, ALESSANDRA!</h1>
+              <p class="text-sm text-slate-300 max-w-2xl">
+                Llevas <b>${s.earnedCredits.toFixed(1)}</b> de <b>${s.totalTargetCredits.toFixed(1)}</b> créditos objetivo.
+                Te faltan <b>${s.remainingCredits.toFixed(1)} créditos</b> para cerrar la carrera de Ingeniería de Telecomunicaciones.
+              </p>
+            </div>
+            <div class="w-full md:w-72">
+              <div class="flex items-center justify-between font-pixel text-sm mb-1.5">
+                <span class="text-slate-300">PROGRESO</span>
+                <span class="text-[#34D399]">${s.pct}%</span>
+              </div>
+              ${renderPixelMeter(s.pct)}
+              <div class="flex justify-between font-mono-retro text-[10px] text-slate-400 mt-1.5">
+                <span>${Math.round((s.pct / 100) * 16)}/16 SECTORES</span>
+                <span>PLAN 2022</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPIs -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+          <div class="retro-box p-4">
+            <div class="font-mono-retro text-[11px] text-slate-500">OBLIGATORIOS</div>
+            <div class="font-pixel text-2xl text-[#059669] mt-1">${s.approvedMandatoryCount}/${s.mandatoryCount}</div>
+            <div class="text-xs text-slate-600 mt-1">${s.approvedMandatoryCredits.toFixed(1)} créd. aprobados</div>
+          </div>
+          <div class="retro-box p-4">
+            <div class="font-mono-retro text-[11px] text-slate-500">ATRASADOS</div>
+            <div class="font-pixel text-2xl text-[#DC2626] mt-1">${s.overdue.length}</div>
+            <div class="text-xs text-slate-600 mt-1"><a href="#atrasados" class="underline font-bold text-[#DC2626]">Ver ¡Sí o sí! →</a></div>
+          </div>
+          <div class="retro-box p-4">
+            <div class="font-mono-retro text-[11px] text-slate-500">ELECTIVOS GET</div>
+            <div class="font-pixel text-2xl text-[#1D4ED8] mt-1">${s.getApprovedCredits}/${state.settings.getTarget}</div>
+            <div class="text-xs text-slate-600 mt-1">Especialidad</div>
+          </div>
+          <div class="retro-box p-4">
+            <div class="font-mono-retro text-[11px] text-slate-500">ELECTIVOS GEC</div>
+            <div class="font-pixel text-2xl text-[#D97706] mt-1">${s.gecApprovedCredits}/${state.settings.gecTarget}</div>
+            <div class="text-xs text-slate-600 mt-1">Complementarios</div>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Accesos rápidos y hitos -->
+          <div class="lg:col-span-2 space-y-5">
+            <div class="retro-box p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-pixel text-sm sm:text-base">⚡ ATAJOS RÁPIDOS DE MALLA</h2>
+                <a href="#malla" class="font-mono-retro text-xs font-bold underline text-[#1D4ED8]">Ir a malla →</a>
+              </div>
+              <p class="text-xs text-slate-600 mb-3">Si estás empezando a llenar tu progreso, marca de golpe los ciclos que ya aprobaste:</p>
+              <div class="flex flex-wrap gap-2">
+                ${[1, 2, 3, 4, 5, 6].map(c => `
+                  <button type="button" onclick="setCycleUpTo(${c})" class="retro-btn bg-[#EEF2FF] text-[#1D4ED8] px-3 py-1.5 text-xs">
+                    Hasta Ciclo ${c}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="retro-box p-4 sm:p-5">
+              <h2 class="font-pixel text-sm sm:text-base mb-3">🏁 HITOS DE LA CARRERA</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${milestones.map(m => `
+                  <div class="border-2 border-[#111827] rounded p-3 flex items-center justify-between ${m.done ? 'bg-[#ECFDF5]' : 'bg-slate-50'}">
+                    <span class="text-xs font-bold">${m.label}</span>
+                    <span class="badge ${m.done ? 'bg-[#059669] text-white' : 'bg-white text-slate-600'}">${m.done ? 'LISTO' : 'PEND.'}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Enfoque semanal -->
+          <div class="retro-box p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-pixel text-sm">📌 ENFOQUE SEMANAL</h2>
+                <a href="#pendientes" class="font-mono-retro text-xs font-bold underline text-[#1D4ED8]">Ver todos</a>
+              </div>
+              ${pendingTodos.length === 0
+                ? `<p class="text-xs text-slate-500 font-mono-retro py-4">Sin pendientes registrados. ¡Buen ritmo!</p>`
+                : `<ul class="space-y-2">${pendingTodos.map(t => `
+                    <li class="border-2 border-[#111827] rounded p-2.5 bg-white text-xs">
+                      <div class="font-bold">${t.title}</div>
+                      <div class="font-mono-retro text-[10px] text-slate-500 mt-0.5">${t.courseCode || 'General'} ${t.dueDate ? '· ' + t.dueDate : ''}</div>
+                    </li>
+                  `).join('')}</ul>`
+              }
+            </div>
+            <a href="#pendientes" class="retro-btn bg-[#1D4ED8] text-white text-center py-2 text-xs mt-4 no-underline">
+              Abrir tablero →
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMallaView() {
+      const q = state.mallaQuery.trim().toLowerCase();
+      const filtered = COURSES.filter(c => {
+        if (state.mallaCycle !== 'all' && String(c.cycle) !== String(state.mallaCycle)) return false;
+        if (q && !c.name.toLowerCase().includes(q) && !c.code.toLowerCase().includes(q)) return false;
+        const st = getCourseStatus(c.code);
+        const unlocked = isUnlocked(c);
+        const overdue = isOverdue(c);
+        if (state.mallaFilter === 'approved') return st === 'approved';
+        if (state.mallaFilter === 'in_progress') return st === 'in_progress';
+        if (state.mallaFilter === 'available') return st === 'pending' && unlocked;
+        if (state.mallaFilter === 'blocked') return st === 'pending' && !unlocked;
+        if (state.mallaFilter === 'overdue') return overdue;
+        return true;
+      });
+
+      const filters = [
+        ['all', 'Todos'],
+        ['overdue', '🚨 Atrasados'],
+        ['available', '🔓 Disponibles'],
+        ['in_progress', '⏳ En curso'],
+        ['approved', '✅ Aprobados'],
+        ['blocked', '🔒 Bloqueados']
+      ];
+
+      return `
+        <div class="retro-box p-4 sm:p-5 mb-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div>
+              <h1 class="font-pixel text-lg sm:text-xl">🗂️ MALLA CURRICULAR 2022</h1>
+              <p class="text-xs text-slate-600 mt-0.5">Haz clic en el botón de estado para avanzar o abre "Ficha →" para notas y fórmula del profesor.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="malla-search" type="text" value="${state.mallaQuery}" placeholder="Buscar curso o código..." class="border-2 border-[#111827] rounded px-3 py-1.5 text-xs font-mono-retro bg-white" />
+              <select id="malla-cycle-select" class="border-2 border-[#111827] rounded px-2.5 py-1.5 text-xs font-mono-retro bg-white">
+                <option value="all">Todos los ciclos</option>
+                ${[1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${String(state.mallaCycle) === String(n) ? 'selected' : ''}>Ciclo ${n}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${filters.map(([key, label]) => `
+              <button type="button" onclick="state.mallaFilter='${key}'; playSfx('click'); renderApp(true);" class="retro-btn px-3 py-1 text-xs ${state.mallaFilter === key ? 'bg-[#111827] text-white' : 'bg-white text-[#111827]'}">
+                ${label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${filtered.length > 0 ? filtered.map(renderCourseCard).join('') : `<div class="retro-box p-6 col-span-full text-center font-mono-retro text-xs text-slate-500">No hay cursos con ese filtro.</div>`}
+        </div>
+      `;
+    }
+
+    function renderAtrasadosView() {
+      const curCycle = getDetectedCurrentCycle();
+      const overdue = COURSES.filter(isOverdue).sort((a, b) => {
+        const aUn = isUnlocked(a) ? 0 : 1;
+        const bUn = isUnlocked(b) ? 0 : 1;
+        if (aUn !== bUn) return aUn - bUn;
+        return getDependents(b.code).length - getDependents(a.code).length;
+      });
+
+      return `
+        <div class="retro-box bg-[#FEF2F2] p-5 mb-5 border-l-[8px] border-l-[#DC2626]">
+          <h1 class="font-pixel text-lg sm:text-xl text-[#991B1B]">🚨 ATRASADOS · ¡LLEVAR SÍ O SÍ!</h1>
+          <p class="text-sm text-[#7F1D1D] mt-1">
+            Comparado contra tu ciclo actual (<b>Ciclo ${curCycle}</b>). Los cursos que ya están <b>Disponibles</b> y abren más cadenas aparecen primero para que priorices tu matrícula.
+          </p>
+        </div>
+
+        ${overdue.length === 0
+          ? `<div class="retro-box p-8 text-center">
+              <div class="font-pixel text-lg text-[#059669] mb-2">¡VAS AL DÍA!</div>
+              <p class="text-sm text-slate-600">No tienes cursos obligatorios atrasados respecto al Ciclo ${curCycle}.</p>
+              <a href="#malla" class="retro-btn inline-block mt-4 bg-[#1D4ED8] text-white px-4 py-2 text-xs no-underline">Ir a la malla →</a>
+            </div>`
+          : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${overdue.map(renderCourseCard).join('')}
+            </div>`
+        }
+      `;
+    }
+
+    function renderMapaView() {
+      const chains = [
+        { title: 'Cadena de Redes y SDN', codes: ['193E2227', '193E2235', '193E2242', '193E2256', '193E2265', '193E2274', '193E2281', '193E2294', '193E2205'] },
+        { title: 'Cadena de Electromagnetismo y Antenas', codes: ['193T2214', '193T2225', '193S2231', '193S2241', '193S2253', '193S2261', '193S2271', '193E2284'] },
+        { title: 'Cadena de Ópticas y Microondas', codes: ['193S2253', '193E2272', '193E2283', '193E2292', '193E2203'] },
+        { title: 'Cadena de Tesis', codes: ['193C2277', '193C2286', '193E2293', '193E2204'] }
+      ];
+
+      return `
+        <div class="retro-box p-5 mb-5">
+          <h1 class="font-pixel text-lg sm:text-xl">🕸️ MAPA DE PRERREQUISITOS</h1>
+          <p class="text-xs text-slate-600 mt-1">Visualiza las cadenas principales de tu carrera. Haz clic en cualquier bloque para abrir la ficha del curso.</p>
+        </div>
+
+        <div class="space-y-4">
+          ${chains.map(ch => `
+            <div class="retro-box p-4 sm:p-5">
+              <h2 class="font-pixel text-xs sm:text-sm text-[#1D4ED8] mb-3">${ch.title}</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                ${ch.codes.map((code, idx) => {
+                  const c = getCourse(code);
+                  const st = getCourseStatus(code);
+                  const bg = st === 'approved' ? 'bg-[#059669] text-white' : st === 'in_progress' ? 'bg-[#F59E0B] text-[#111827]' : isUnlocked(c) ? 'bg-[#1D4ED8] text-white' : 'bg-white text-slate-700';
+                  return `
+                    <a href="#curso/${code}" class="retro-btn ${bg} px-2.5 py-2 text-[11px] no-underline leading-tight max-w-[190px]">
+                      <div class="font-bold">${code} · C${c.cycle}</div>
+                      <div class="opacity-90 truncate">${c.name}</div>
+                    </a>
+                    ${idx < ch.codes.length - 1 ? '<span class="font-pixel text-xs text-slate-500">→</span>' : ''}
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderSimuladorView() {
+      const impacted = new Set();
+      state.simDropped.forEach(code => getDownstreamChain(code).forEach(d => impacted.add(d)));
+      const thesisImpacted = impacted.has('193E2293') || impacted.has('193E2204');
+
+      return `
+        <div class="retro-box p-5 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="font-pixel text-lg sm:text-xl">🧪 SIMULADOR "¿QUÉ PASA SI...?"</h1>
+              <p class="text-xs text-slate-600 mt-1">Marca cursos que podrías aplazar o jalar para ver qué cadena se detiene y si afecta tu Tesis.</p>
+            </div>
+            <button type="button" onclick="state.simDropped=[]; playSfx('click'); renderApp(true);" class="retro-btn bg-white px-3 py-1.5 text-xs">
+              Limpiar simulación
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 retro-box p-4 max-h-[540px] overflow-y-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${COURSES.filter(c => c.type === 'O').map(c => {
+                const active = state.simDropped.includes(c.code);
+                return `
+                  <button type="button" onclick="toggleSimDrop('${c.code}')" class="text-left border-2 border-[#111827] rounded p-2.5 text-xs font-mono-retro ${active ? 'bg-[#DC2626] text-white' : 'bg-white hover:bg-slate-50'}">
+                    <div class="font-bold">${c.code} · C${c.cycle}</div>
+                    <div class="truncate">${c.name}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="retro-box p-4 sm:p-5 h-fit">
+            <h2 class="font-pixel text-sm mb-3">IMPACTO EN CADENA</h2>
+            <div class="border-2 border-[#111827] rounded p-3 mb-3 ${thesisImpacted ? 'bg-[#FEF2F2]' : 'bg-[#ECFDF5]'}">
+              <div class="text-xs font-bold">${thesisImpacted ? '⚠️ ¡ALERTA! Se retrasa tu Tesis.' : '✅ Tu cadena de Tesis sigue libre.'}</div>
+            </div>
+            <div class="text-xs font-mono-retro mb-2">Cursos bloqueados por la simulación: <b>${impacted.size}</b></div>
+            <div class="flex flex-wrap gap-1.5 max-h-64 overflow-y-auto">
+              ${Array.from(impacted).map(code => {
+                const c = getCourse(code);
+                return `<span class="badge bg-[#FEE2E2] text-[#991B1B]">${code} · ${c ? c.name.slice(0, 22) : ''}...</span>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSimDrop(code) {
+      playSfx('warn');
+      if (state.simDropped.includes(code)) {
+        state.simDropped = state.simDropped.filter(c => c !== code);
+      } else {
+        state.simDropped.push(code);
+      }
+      renderApp(true);
+    }
+
+    function renderPendientesView() {
+      const sorted = [...state.todos].sort((a, b) => Number(a.done) - Number(b.done));
+      return `
+        <div class="retro-box p-5 mb-5">
+          <h1 class="font-pixel text-lg sm:text-xl mb-3">📌 TABLERO DE PENDIENTES</h1>
+          <form onsubmit="addTodo(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input id="todo-title" type="text" required placeholder="Ej: Informe Lab 3, estudiar parcial..." class="sm:col-span-2 border-2 border-[#111827] rounded px-3 py-2 text-xs font-mono-retro bg-white" />
+            <select id="todo-course" class="border-2 border-[#111827] rounded px-2.5 py-2 text-xs font-mono-retro bg-white">
+              <option value="">General</option>
+              ${COURSES.map(c => `<option value="${c.code}">${c.code} - ${c.name.slice(0, 26)}</option>`).join('')}
+            </select>
+            <input id="todo-date" type="date" class="border-2 border-[#111827] rounded px-2.5 py-2 text-xs font-mono-retro bg-white" />
+            <button type="submit" class="retro-btn bg-[#1D4ED8] text-white py-2 text-xs sm:col-span-4">
+              + Agregar pendiente
+            </button>
+          </form>
+        </div>
+
+        <div class="space-y-2.5">
+          ${sorted.length === 0
+            ? `<div class="retro-box p-6 text-center text-xs font-mono-retro text-slate-500">No tienes pendientes aún. Agrega tu primera tarea arriba.</div>`
+            : sorted.map(t => `
+              <div class="retro-box p-3.5 flex items-center justify-between gap-3 ${t.done ? 'opacity-60 bg-slate-50' : 'bg-white'}">
+                <div class="flex items-center gap-3">
+                  <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo('${t.id}')" class="w-4 h-4 accent-[#059669] cursor-pointer" />
+                  <div>
+                    <div class="text-sm font-bold ${t.done ? 'line-through' : ''}">${t.title}</div>
+                    <div class="text-[11px] font-mono-retro text-slate-500">${t.courseCode || 'General'} ${t.dueDate ? '· Vence: ' + t.dueDate : ''}</div>
+                  </div>
+                </div>
+                <button type="button" onclick="deleteTodo('${t.id}')" class="retro-btn bg-[#FEF2F2] text-[#DC2626] px-2.5 py-1 text-xs">✕</button>
+              </div>
+            `).join('')
+          }
+        </div>
+      `;
+    }
+
+    function addTodo(e) {
+      e.preventDefault();
+      const title = document.getElementById('todo-title').value.trim();
+      if (!title) return;
+      state.todos.unshift({
+        id: String(Date.now()),
+        title,
+        courseCode: document.getElementById('todo-course').value,
+        dueDate: document.getElementById('todo-date').value,
+        done: false
+      });
+      saveState();
+      playSfx('click');
+      showToast('Pendiente agregado.', 'success');
+      renderApp(true);
+    }
+
+    function toggleTodo(id) {
+      const t = state.todos.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        saveState();
+        playSfx(t.done ? 'approve' : 'click');
+        renderApp(true);
+      }
+    }
+
+    function deleteTodo(id) {
+      state.todos = state.todos.filter(x => x.id !== id);
+      saveState();
+      playSfx('click');
+      renderApp(true);
+    }
+
+    function renderCierreView() {
+      const s = computeStats();
+      return `
+        <div class="retro-box p-5 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="font-pixel text-lg sm:text-xl">📊 RESUMEN / CIERRE DE CICLO</h1>
+              <p class="text-xs text-slate-600 mt-1">Vista limpia por ciclo para revisar tu avance antes de matricular en el SUM.</p>
+            </div>
+            <button type="button" onclick="window.print()" class="retro-btn bg-[#111827] text-white px-3 py-1.5 text-xs">
+              🖨️ Imprimir resumen
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${[1,2,3,4,5,6,7,8,9,10].map(cycle => {
+            const list = COURSES.filter(c => c.cycle === cycle && c.type === 'O');
+            const app = list.filter(c => getCourseStatus(c.code) === 'approved').length;
+            const pct = list.length > 0 ? Math.round((app / list.length) * 100) : 0;
+            return `
+              <div class="retro-box p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-pixel text-sm">CICLO ${cycle}</span>
+                  <span class="badge ${pct === 100 ? 'bg-[#059669] text-white' : 'bg-white text-[#111827]'}">${app}/${list.length} · ${pct}%</span>
+                </div>
+                <div class="w-full h-3 border-2 border-[#111827] bg-slate-100 rounded-sm overflow-hidden">
+                  <div class="h-full bg-[#1D4ED8]" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderConfigView() {
+      return `
+        <div class="retro-box p-5 mb-5">
+          <h1 class="font-pixel text-lg sm:text-xl">CONFIGURACIÓN</h1>
+          <p class="text-xs text-slate-600 mt-1">Personaliza sonido, efecto hover, confeti, frases de motivación y tu ciclo actual.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="retro-box p-5 space-y-4">
+            <label class="flex items-center justify-between text-sm font-bold cursor-pointer">
+              <span>Sonidos retro (Web Audio)</span>
+              <input type="checkbox" ${state.settings.sound ? 'checked' : ''} onchange="state.settings.sound=this.checked; saveState(); renderApp(true);" class="w-5 h-5 accent-[#1D4ED8]" />
+            </label>
+            <label class="flex items-center justify-between text-sm font-bold cursor-pointer">
+              <span>Sonido de bloque al pasar el mouse</span>
+              <input type="checkbox" ${state.settings.hoverSound ? 'checked' : ''} onchange="state.settings.hoverSound=this.checked; saveState(); renderApp(true);" class="w-5 h-5 accent-[#1D4ED8]" />
+            </label>
+            <label class="flex items-center justify-between text-sm font-bold cursor-pointer">
+              <span>Confeti al aprobar un curso</span>
+              <input type="checkbox" ${state.settings.confetti ? 'checked' : ''} onchange="state.settings.confetti=this.checked; saveState(); renderApp(true);" class="w-5 h-5 accent-[#059669]" />
+            </label>
+            <div>
+              <div class="text-sm font-bold mb-1">Mi ciclo actual (para atrasados)</div>
+              <select onchange="state.settings.currentCycle=this.value; saveState(); renderApp(true);" class="w-full border-2 border-[#111827] rounded px-3 py-2 text-xs font-mono-retro bg-white">
+                <option value="auto" ${state.settings.currentCycle === 'auto' ? 'selected' : ''}>Auto-detectar</option>
+                ${[1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${String(state.settings.currentCycle) === String(n) ? 'selected' : ''}>Ciclo ${n}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="retro-box p-5 space-y-3">
+            <h2 class="font-pixel text-sm">RESPALDO DE DATOS</h2>
+            <button type="button" onclick="exportJson()" class="retro-btn w-full bg-[#1D4ED8] text-white py-2 text-xs">
+              Exportar respaldo (.json)
+            </button>
+            <button type="button" onclick="resetAllData()" class="retro-btn w-full bg-[#FEF2F2] text-[#DC2626] py-2 text-xs">
+              Reiniciar todo el progreso
+            </button>
+          </div>
+        </div>
+
+        <div class="retro-box p-5 mt-5">
+          <h2 class="font-pixel text-sm mb-2">FRASES DE MOTIVACIÓN PERSONALIZADAS</h2>
+          <p class="text-xs text-slate-600 mb-3">Ya tienes <b>${DEFAULT_MOTIVATIONS.length}</b> frases incluidas. Agrega las tuyas aquí para que salgan aleatoriamente al presionar <b>¡MOTIVARME!</b>:</p>
+          <form onsubmit="addCustomMotivation(event)" class="flex flex-col sm:flex-row gap-2 mb-3">
+            <input id="custom-motivation-input" type="text" required placeholder="Escribe tu frase motivadora..." class="flex-1 border-2 border-[#111827] rounded px-3 py-2 text-xs font-mono-retro bg-white" />
+            <button type="submit" class="retro-btn bg-[#F59E0B] text-[#111827] px-4 py-2 text-xs">+ Agregar frase</button>
+          </form>
+          <div class="space-y-2">
+            ${state.customMotivations.length === 0
+              ? `<div class="text-xs font-mono-retro text-slate-500">Aún no has agregado frases propias.</div>`
+              : state.customMotivations.map((m, idx) => `
+                <div class="border-2 border-[#111827] rounded p-2.5 bg-[#FFFBEB] flex items-center justify-between gap-2 text-xs">
+                  <span>${m}</span>
+                  <button type="button" onclick="removeCustomMotivation(${idx})" class="retro-btn bg-white text-[#DC2626] px-2 py-0.5 text-[11px]">✕</button>
+                </div>
+              `).join('')
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function addCustomMotivation(e) {
+      e.preventDefault();
+      const input = document.getElementById('custom-motivation-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      state.customMotivations.unshift(text);
+      saveState();
+      playSfx('approve');
+      showToast('¡Frase motivadora agregada!', 'success');
+      renderApp(true);
+    }
+
+    function removeCustomMotivation(idx) {
+      state.customMotivations.splice(idx, 1);
+      saveState();
+      playSfx('click');
+      renderApp(true);
+    }
+
+    function renderCursoDetailView(code) {
+      const c = getCourse(code);
+      if (!c) return `<div class="retro-box p-6">Curso no encontrado. <a href="#malla" class="underline font-bold">← Volver a la malla</a></div>`;
+
+      if (!state.notes[code]) {
+        state.notes[code] = {
+          syllabus: '',
+          team: '',
+          evals: [
+            { name: 'Parcial (EP)', weight: 30, score: '' },
+            { name: 'Final (EF)', weight: 30, score: '' },
+            { name: 'Prácticas / Lab (PP)', weight: 40, score: '' }
+          ]
+        };
+      }
+      const note = state.notes[code];
+      const st = getCourseStatus(code);
+
+      let totalWeight = 0;
+      let earnedWeighted = 0;
+      let remainingWeight = 0;
+      note.evals.forEach(ev => {
+        const w = parseFloat(ev.weight) || 0;
+        totalWeight += w;
+        if (ev.score !== '' && !isNaN(parseFloat(ev.score))) {
+          earnedWeighted += parseFloat(ev.score) * (w / 100);
+        } else {
+          remainingWeight += w;
+        }
+      });
+      const neededFor11 = remainingWeight > 0 ? Math.max(0, (10.5 - earnedWeighted) / (remainingWeight / 100)) : 0;
+
+      return `
+        <div class="mb-4">
+          <a href="#malla" class="retro-btn inline-block bg-white px-3 py-1.5 text-xs no-underline text-[#111827]">← Volver a la malla</a>
+        </div>
+
+        <div class="retro-box p-5 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-mono-retro text-xs text-slate-500">${c.code} · CICLO ${c.cycle} · ${c.credits.toFixed(1)} CRÉDITOS</div>
+              <h1 class="font-pixel text-lg sm:text-xl mt-1">${c.name}</h1>
+            </div>
+            <button type="button" onclick="cycleCourseStatus('${c.code}')" class="retro-btn bg-[#1D4ED8] text-white px-4 py-2 text-xs">
+              Estado: ${st === 'approved' ? '✅ APROBADO' : st === 'in_progress' ? '⏳ EN CURSO' : 'PENDIENTE'}
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Calculadora de fórmula -->
+          <div class="retro-box p-5">
+            <h2 class="font-pixel text-sm mb-3">🧮 CALCULADORA DE FÓRMULA</h2>
+            <div class="space-y-2 mb-3">
+              ${note.evals.map((ev, idx) => `
+                <div class="grid grid-cols-12 gap-2 items-center">
+                  <input type="text" value="${ev.name}" onchange="updateEval('${code}', ${idx}, 'name', this.value)" class="col-span-5 border-2 border-[#111827] rounded px-2 py-1.5 text-xs font-mono-retro" />
+                  <input type="number" value="${ev.weight}" onchange="updateEval('${code}', ${idx}, 'weight', this.value)" placeholder="%" class="col-span-3 border-2 border-[#111827] rounded px-2 py-1.5 text-xs font-mono-retro" />
+                  <input type="number" value="${ev.score}" onchange="updateEval('${code}', ${idx}, 'score', this.value)" placeholder="Nota" min="0" max="20" step="0.5" class="col-span-3 border-2 border-[#111827] rounded px-2 py-1.5 text-xs font-mono-retro" />
+                  <button type="button" onclick="removeEval('${code}', ${idx})" class="col-span-1 text-[#DC2626] font-bold">✕</button>
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" onclick="addEval('${code}')" class="retro-btn bg-white px-3 py-1 text-xs mb-4">+ Agregar evaluación</button>
+
+            <div class="border-2 border-[#111827] bg-[#F8FAFC] rounded p-3 font-mono-retro text-xs space-y-1">
+              <div>Peso total configurado: <b>${totalWeight}%</b></div>
+              <div>Acumulado actual: <b>${earnedWeighted.toFixed(2)} pts</b></div>
+              <div>${remainingWeight > 0 ? `Necesitas aprox. <b>${neededFor11.toFixed(2)}</b> en el ${remainingWeight}% restante para aprobar.` : 'Todas las notas ingresadas.'}</div>
+            </div>
+          </div>
+
+          <!-- Notas y Syllabus -->
+          <div class="retro-box p-5 space-y-4">
+            <div>
+              <h2 class="font-pixel text-sm mb-2">📄 NOTAS / SYLLABUS</h2>
+              <textarea rows="6" onchange="state.notes['${code}'].syllabus=this.value; saveState();" placeholder="Pega aquí el syllabus, temas clave o fechas del profesor..." class="w-full border-2 border-[#111827] rounded p-2.5 text-xs font-mono-retro bg-white">${note.syllabus}</textarea>
+            </div>
+            <div>
+              <h2 class="font-pixel text-sm mb-2">👥 NOTAS DE EQUIPO</h2>
+              <textarea rows="3" onchange="state.notes['${code}'].team=this.value; saveState();" placeholder="Integrantes, enlaces a Drive/GitHub, reparto de partes..." class="w-full border-2 border-[#111827] rounded p-2.5 text-xs font-mono-retro bg-white">${note.team}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateEval(code, idx, field, val) {
+      state.notes[code].evals[idx][field] = val;
+      saveState();
+      renderApp(true);
+    }
+
+    function addEval(code) {
+      state.notes[code].evals.push({ name: 'Nueva Eval.', weight: 10, score: '' });
+      saveState();
+      renderApp(true);
+    }
+
+    function removeEval(code, idx) {
+      state.notes[code].evals.splice(idx, 1);
+      saveState();
+      renderApp(true);
+    }
+
+    // =========================================================================
+    // ROUTER MULTIPÁGINA (#hash) COMPATIBLE CON IFRAME
+    // =========================================================================
+    function parseHashRoute(hashOverride = null) {
+      const raw = (hashOverride !== null ? hashOverride : (window.location.hash || '#inicio')).replace(/^#/, '');
+      if (raw.startsWith('curso/')) {
+        const code = raw.split('/')[1];
+        if (getCourse(code)) {
+          state.route = 'curso';
+          state.courseRouteCode = code;
+          return;
+        }
+      }
+      const valid = ['inicio', 'malla', 'atrasados', 'mapa', 'simulador', 'pendientes', 'cierre', 'config'];
+      state.route = valid.includes(raw) ? raw : 'inicio';
+      state.courseRouteCode = null;
+    }
+
+    function navigateTo(route, code = null) {
+      playSfx('click');
+      const targetHash = route === 'curso' && code ? `#curso/${code}` : `#${route}`;
+      parseHashRoute(targetHash);
+      try {
+        if (window.location.hash !== targetHash) {
+          history.replaceState(null, '', targetHash);
+        }
+      } catch (e) {
+        try { window.location.hash = targetHash; } catch (_) {}
+      }
+      renderApp(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncNavActive() {
+      document.querySelectorAll('#main-nav a[data-route]').forEach(a => {
+        a.classList.toggle('active', a.dataset.route === state.route);
+      });
+      const soundBtn = document.getElementById('btn-quick-sound');
+      if (soundBtn) {
+        soundBtn.innerHTML = state.settings.sound
+          ? '<svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M2 6h3l4-4v12l-4-4H2V6zm9 1h1v2h-1V7zm2-2h1v6h-1V5z"/></svg>'
+          : '<svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path d="M2 6h3l4-4v12l-4-4H2V6zm8.5.5l1.5 1.5-1.5 1.5 1 1 1.5-1.5 1.5 1.5 1-1-1.5-1.5 1.5-1.5-1-1L13 7l-1.5-1.5-1 1z"/></svg>';
+      }
+    }
+
+    function renderApp(skipHashParse = false) {
+      if (!skipHashParse) parseHashRoute();
+      syncNavActive();
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      if (state.route === 'inicio') container.innerHTML = renderInicioView();
+      else if (state.route === 'malla') {
+        container.innerHTML = renderMallaView();
+        const searchEl = document.getElementById('malla-search');
+        const cycleEl = document.getElementById('malla-cycle-select');
+        if (searchEl) {
+          searchEl.addEventListener('input', e => {
+            state.mallaQuery = e.target.value;
+            renderApp(true);
+          });
+          searchEl.focus();
+          searchEl.setSelectionRange(searchEl.value.length, searchEl.value.length);
+        }
+        if (cycleEl) {
+          cycleEl.addEventListener('change', e => {
+            state.mallaCycle = e.target.value;
+            renderApp(true);
+          });
+        }
+      }
+      else if (state.route === 'atrasados') container.innerHTML = renderAtrasadosView();
+      else if (state.route === 'mapa') container.innerHTML = renderMapaView();
+      else if (state.route === 'simulador') container.innerHTML = renderSimuladorView();
+      else if (state.route === 'pendientes') container.innerHTML = renderPendientesView();
+      else if (state.route === 'cierre') container.innerHTML = renderCierreView();
+      else if (state.route === 'config') container.innerHTML = renderConfigView();
+      else if (state.route === 'curso') container.innerHTML = renderCursoDetailView(state.courseRouteCode);
+      else container.innerHTML = renderInicioView();
+    }
+
+    function exportJson() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({
+        statuses: state.statuses,
+        notes: state.notes,
+        todos: state.todos,
+        customMotivations: state.customMotivations,
+        settings: state.settings
+      }, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', 'telecom22_respaldo.json');
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      playSfx('approve');
+      showToast('Respaldo JSON descargado.', 'success');
+    }
+
+    function resetAllData() {
+      state.statuses = {};
+      state.notes = {};
+      state.todos = [];
+      state.simDropped = [];
+      state.customMotivations = [];
+      saveState();
+      playSfx('warn');
+      showToast('Todo el progreso ha sido reiniciado.', 'warn');
+      renderApp(true);
+    }
+
+    // Interceptar enlaces internos (#...) para navegación instantánea en iframe
+    document.addEventListener('click', e => {
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (!href || href === '#') return;
+      e.preventDefault();
+      const raw = href.replace(/^#/, '');
+      if (raw.startsWith('curso/')) {
+        navigateTo('curso', raw.split('/')[1]);
+      } else {
+        navigateTo(raw);
+      }
+    });
+
+    // Sonido retro de bloque al pasar el mouse sobre botones y enlaces
+    let lastHoverTarget = null;
+    document.addEventListener('mouseover', e => {
+      const target = e.target.closest('button, a.nav-link, a.retro-btn, .course-card');
+      if (target && target !== lastHoverTarget) {
+        lastHoverTarget = target;
+        playSfx('hover');
+      } else if (!target) {
+        lastHoverTarget = null;
+      }
+    });
+
+    document.getElementById('btn-motivate').addEventListener('click', () => {
+      playSfx('motivate');
+      launchConfetti(true);
+      const pool = [...DEFAULT_MOTIVATIONS, ...state.customMotivations];
+      showToast(pool[Math.floor(Math.random() * pool.length)], 'warn');
+    });
+
+    document.getElementById('btn-quick-sound').addEventListener('click', () => {
+      state.settings.sound = !state.settings.sound;
+      saveState();
+      syncNavActive();
+      if (state.settings.sound) playSfx('click');
+    });
+
+    window.addEventListener('hashchange', () => renderApp(false));
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderApp(false);
+    });
+  </script>
+</body>
+</html>
